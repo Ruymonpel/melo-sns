@@ -3,13 +3,11 @@ import ig_publish as ig
 
 HERE = os.path.dirname(__file__)
 
-
 def sample(**kw):
     with open(os.path.join(HERE, "job-first-carousel.json"), encoding="utf-8") as f:
         j = json.load(f)
     j.update(kw)
     return j
-
 
 class Jjokjipge(unittest.TestCase):
     def test_sample_passes_check(self):
@@ -37,7 +35,6 @@ class Jjokjipge(unittest.TestCase):
         j = sample()
         forged = {**j, "approved": True, "approved_by": "대표님", "approved_hash": ig.content_hash(j)}
         self.assertFalse(ig.is_approved(forged))  # 서명 없이 칸만 채운 가짜
-
 
 class PinApproval(unittest.TestCase):
     def setUp(self):
@@ -94,7 +91,6 @@ class PinApproval(unittest.TestCase):
         finally:
             sys.stdin = old
 
-
 class OtherAccounts(unittest.TestCase):
     def test_three_accounts_configured(self):
         self.assertEqual(sorted(ig.load_accounts()), ["jjokjipge", "melo", "relaxingmind"])
@@ -103,7 +99,7 @@ class OtherAccounts(unittest.TestCase):
         self.assertTrue(any("account" in x for x in ig.check_job(sample(account="nope"))))
 
     def test_image_host_must_be_set_first(self):
-        p = ig.check_job(sample(account="melo", caption="AI로 만든 장면이에요"))
+        p = ig.check_job(sample(account="relaxingmind", caption="AI로 만든 장면이에요"))
         self.assertTrue(any("image_hosts" in x for x in p))
 
     def test_ai_disclosure_required_for_melo_and_rm(self):
@@ -123,7 +119,6 @@ class OtherAccounts(unittest.TestCase):
         accounts = ig.load_accounts()
         accounts["melo"]["image_hosts"] = ["jjokjipge.vercel.app"]
         self.assertEqual(ig.check_job(sample(account="melo", caption="대신 써 준 편지 · AI로 만든 장면"), accounts), [])
-
 
 if __name__ == "__main__":
     unittest.main()
